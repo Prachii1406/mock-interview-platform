@@ -6,7 +6,16 @@ export async function GET(){
     return Response.json({success:true,data:'THANK YOU!'},{status:200});
 }
 //post route responsible to gget questions from gemini and saving that in new interview
-export async function POST(request:Request){
+export async function POST(request: Request) {
+  const authHeader = request.headers.get("authorization");
+
+  if (!authHeader || authHeader !== `Bearer ${process.env.VAPI_SECRET}`) {
+    return Response.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
     const {type,role,level,techstack,amount,userid}=await request.json();
     try {
         const {text:questions} = await generateText({
